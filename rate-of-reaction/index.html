@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rate of Reaction Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a teaching applet projected in class and used by students
+   IDEA the bench itself: real apparatus that runs, with the lab-book table and graph beside it
+   PICTURE A: flask + gas syringe whose plunger slides out, with live volume-time curve; B: flask over the X going cloudy, with a stopwatch
+   COLOUR white ground, near-black ink, cobalt for oxygen/gas, sulfur yellow for the precipitate, grey glass
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT laptop: apparatus left, graph right, controls under apparatus; phone: title, apparatus, controls, graph, table stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1014);--ink:light-dark(#15171c,#e9ebf0);--mut:light-dark(#5b6170,#9aa1b0);--line:light-dark(#dfe2e8,#2a2e37);--soft:light-dark(#f3f5f9,#171a21);--o2:light-dark(#1d48d8,#7393ff);--o2s:light-dark(#e6ecff,#1a2240);--s:light-dark(#c99a00,#f0c84a);--ss:light-dark(#fff6d6,#2a2410);--glass:light-dark(#8b93a3,#6d7585);--liq:light-dark(#d9e4ff,#22305a);--bad:light-dark(#c0392b,#ff7b6b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);font-weight:700}
+h2{font-size:clamp(24px,2.6vw,30px);font-weight:600}
+h3{font-size:19px;font-weight:600;margin-bottom:8px}
+.band{padding-block:clamp(22px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;padding-bottom:0}
+.top p{margin:8px 0 0;color:var(--mut);max-width:60ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font:600 15px Inter,sans-serif;padding:11px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;cursor:pointer;min-height:44px}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--o2);outline-offset:2px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:stretch}
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:16px}
+.app{display:flex;flex-direction:column;gap:14px}
+.scene{width:100%;height:auto;display:block;background:var(--soft);border-radius:10px}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px 18px}
+.ctrl label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut)}
+.ctrl b{color:var(--ink);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--o2);margin:0}
+.b .ctrl input[type=range]{accent-color:var(--s)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mut)}
+button.go{background:var(--o2);border-color:var(--o2);color:#fff}
+.b button.go{background:var(--s);border-color:var(--s);color:#1a1400}
+button:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px;padding:0 12px;background:var(--bg);font-weight:500;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--soft);font-weight:700}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.read div{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read span{display:block;font-size:13px;color:var(--mut)}
+.read strong{font:600 clamp(22px,2.4vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.graph{display:flex;flex-direction:column;gap:10px}
+.graph h2{font-size:22px}
+.fig{position:relative;min-height:340px;flex:1}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.note{font-size:14px;color:var(--mut);margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut)}
+.sample td{color:var(--mut)}
+td button{min-height:32px;padding:0 10px;font-size:13px}
+.learn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.learn p,.learn li{font-size:15.5px}
+.learn ol,.learn ul{padding-left:20px;margin:0}
+.learn li{margin-bottom:6px}
+.eq{font:600 clamp(17px,2vw,22px)/1.4 "Space Grotesk",sans-serif;background:var(--o2s);border-radius:12px;padding:14px 18px;overflow-wrap:anywhere}
+.b .eq{background:var(--ss)}
+.tip{border-left:3px solid var(--o2);padding-left:12px}
+.b .tip{border-color:var(--s)}
+.sw{font:700 clamp(40px,6vw,64px)/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;text-align:center}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}.learn{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.learn{grid-template-columns:minmax(0,1fr)}.read strong{font-size:20px}.fig{min-height:290px}th,td{padding:6px 5px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap top">
+  <div><h1>Rate of reaction lab</h1>
+  <p>The two Leaving Certificate Chemistry rate experiments. Change a variable, run it, and read the results off the graph.</p></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tA" aria-selected="true" aria-controls="A">H₂O₂ + MnO₂ catalyst</button>
+    <button class="tab" role="tab" id="tB" aria-selected="false" aria-controls="B">Thiosulfate + acid</button>
+  </div>
+</div></header>
+
+<!-- ============ EXPERIMENT A ============ -->
+<section id="A" class="a" role="tabpanel" aria-labelledby="tA">
+<div class="band" style="padding-top:18px"><div class="wrap lab">
+  <div class="panel app">
+    <svg class="scene" id="appA" viewBox="0 0 560 300" role="img" aria-label="Conical flask with MnO2 in a small test tube, connected to a gas syringe"></svg>
+    <div class="ctrls">
+      <div class="ctrl"><label for="mA">Mass of MnO₂ <b id="mAv"></b></label><input type="range" id="mA" min="0.2" max="2" step="0.1" value="1"></div>
+      <div class="ctrl"><label for="TA">Temperature <b id="TAv"></b></label><input type="range" id="TA" min="15" max="45" step="5" value="20"></div>
+      <div class="ctrl"><label for="vA">20-vol H₂O₂ (diluted to 50 cm³) <b id="vAv"></b></label><input type="range" id="vA" min="2" max="5" step="0.5" value="4"></div>
+    </div>
+    <div class="btns">
+      <button class="go" id="goA">Tilt flask and start</button>
+      <button id="rsA">Clear runs</button>
+      <span class="seg" aria-label="Simulation speed"><button data-sp="1">1×</button><button data-sp="5" aria-pressed="true">5×</button><button data-sp="20">20×</button></span>
+    </div>
+    <div class="read">
+      <div><span>Time</span><strong id="rdT">0 s</strong></div>
+      <div><span>Volume O₂</span><strong id="rdV">0 cm³</strong></div>
+      <div><span>Rate now</span><strong id="rdR">0.00</strong><span>cm³ s⁻¹</span></div>
+    </div>
+  </div>
+  <div class="panel graph">
+    <h2>Volume of oxygen against time</h2>
+    <p class="note">Click or tap the curve to draw a tangent: its slope is the instantaneous rate at that time.</p>
+    <div class="fig" id="figA"><svg id="gA"></svg></div>
+    <div class="legend" id="legA"></div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-block:0"><div class="wrap panel">
+  <h3>Lab-book readings, latest run</h3>
+  <div class="scroll"><table id="tabA"></table></div>
+</div></div>
+
+<div class="band"><div class="wrap learn">
+  <div>
+    <h3>The reaction</h3>
+    <p class="eq">2H₂O₂(aq) → 2H₂O(l) + O₂(g)</p>
+    <p>Manganese(IV) oxide is a heterogeneous catalyst: it speeds up the decomposition and is chemically unchanged at the end. The oxygen collected in the gas syringe measures how far the reaction has gone.</p>
+  </div>
+  <div>
+    <h3>Method</h3>
+    <ol>
+      <li>Put 50 cm³ of dilute hydrogen peroxide in a conical flask.</li>
+      <li>Weigh about 0.5–1 g of MnO₂ into a small test tube and lower it upright into the flask with a thread.</li>
+      <li>Stopper the flask, connect the gas syringe and check it reads zero.</li>
+      <li>Tilt the flask to spill the catalyst into the peroxide and start the stopwatch.</li>
+      <li>Record the syringe volume every 20 s until it stops changing, then plot volume (y) against time (x).</li>
+    </ol>
+  </div>
+  <div>
+    <h3>Reading the graph</h3>
+    <ul>
+      <li>Steepest at the start, when the H₂O₂ concentration is highest.</li>
+      <li>The slope falls as H₂O₂ is used up: rate depends on concentration.</li>
+      <li>The curve levels off when all the H₂O₂ has decomposed. The final volume depends on the amount of H₂O₂, not on the catalyst or temperature.</li>
+      <li>Instantaneous rate = slope of the tangent. Average rate = ΔV ÷ Δt.</li>
+    </ul>
+    <p class="tip">Try it: run 0.5 g and 2.0 g with the same peroxide. Both curves finish at the same volume, but the faster one gets there sooner.</p>
+  </div>
+</div></div>
+</section>
+
+<!-- ============ EXPERIMENT B ============ -->
+<section id="B" class="b" role="tabpanel" aria-labelledby="tB" hidden>
+<div class="band" style="padding-top:18px"><div class="wrap lab">
+  <div class="panel app">
+    <svg class="scene" id="appB" viewBox="0 0 560 300" role="img" aria-label="Conical flask seen from above standing on paper marked with an X"></svg>
+    <div class="ctrls">
+      <div class="ctrl"><label for="vB">0.15 M thiosulfate used <b id="vBv"></b></label><input type="range" id="vB" min="10" max="50" step="10" value="50"></div>
+      <div class="ctrl"><label for="TB">Temperature <b id="TBv"></b></label><input type="range" id="TB" min="15" max="60" step="5" value="20"></div>
+    </div>
+    <div class="btns">
+      <button class="go" id="goB">Add 5 cm³ 2 M HCl and start</button>
+      <button id="stB" disabled>X has gone: stop</button>
+      <span class="seg" aria-label="Simulation speed"><button data-sp="1">1×</button><button data-sp="5" aria-pressed="true">5×</button><button data-sp="20">20×</button></span>
+    </div>
+    <p class="note">Each run is made up to 50 cm³ with deionised water.</p>
+    <p class="note" id="msgB">Look down through the flask. Press stop when you can no longer see the X, or let it stop on its own.</p>
+  </div>
+  <div class="panel graph">
+    <div class="btns" style="justify-content:space-between"><h2 id="hB">Rate against concentration</h2>
+      <span class="seg" aria-label="Plot against"><button data-x="c" aria-pressed="true">Concentration</button><button data-x="T">Temperature</button></span></div>
+    <p class="note" id="noteB"></p>
+    <div class="fig" id="figB"><svg id="gB"></svg></div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-block:0"><div class="wrap panel">
+  <div class="btns" style="justify-content:space-between"><h3 style="margin:0">Results table</h3><button id="clrB">Remove sample rows</button></div>
+  <p class="note">Grey rows are sample results so the graph starts populated. Your runs are added in black.</p>
+  <div class="scroll"><table id="tabB"></table></div>
+</div></div>
+
+<div class="band"><div class="wrap learn">
+  <div>
+    <h3>The reaction</h3>
+    <p class="eq">Na₂S₂O₃(aq) + 2HCl(aq) → 2NaCl(aq) + SO₂(g) + S(s) + H₂O(l)</p>
+    <p>A fine colloidal precipitate of sulfur forms, so the solution turns cloudy and pale yellow. The time for the X to vanish is the time to make a fixed amount of sulfur, so <b>rate ∝ 1/t</b>.</p>
+  </div>
+  <div>
+    <h3>Method</h3>
+    <ol>
+      <li><b>Concentration:</b> make 50 cm³ of thiosulfate at several concentrations by diluting with deionised water. Stand the flask on an X.</li>
+      <li>Add 5 cm³ of 2 M HCl, start the clock and swirl. Stop when the X can no longer be seen from above.</li>
+      <li><b>Temperature:</b> keep one concentration, warm the thiosulfate to each temperature, add the acid, and use the average of the start and finish temperatures.</li>
+      <li>Work in a well-ventilated room: SO₂ is an irritant, especially for asthmatics. Wear eye protection.</li>
+    </ol>
+  </div>
+  <div>
+    <h3>What the graphs show</h3>
+    <ul>
+      <li>1/t against concentration is a straight line through the origin: rate is directly proportional to thiosulfate concentration.</li>
+      <li>Rate rises steeply with temperature, roughly doubling for every 10 °C.</li>
+      <li>The rise is far bigger than the extra collisions explain: at a higher temperature many more particles have energy at or above the activation energy, so more collisions are effective.</li>
+    </ul>
+    <p class="tip">Keep the X, the flask, the total volume and the observer the same for every run, so only one variable changes.</p>
+  </div>
+</div></div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const f1=x=>x.toFixed(1),f2=x=>x.toFixed(2);
+
+/* ---------- tabs ---------- */
+function show(which){
+  for(const k of ['A','B']){$(k).hidden=k!==which;$('t'+k).setAttribute('aria-selected',k===which)}
+  if(which==='A')drawA();else{drawB();drawSceneB()}
+  try{history.replaceState(null,'','#'+(which==='A'?'peroxide':'thiosulfate'))}catch(e){}
+}
+$('tA').onclick=()=>show('A');$('tB').onclick=()=>show('B');
+
+/* speed segments */
+let spA=5,spB=5;
+document.querySelectorAll('.seg [data-sp]').forEach(b=>b.onclick=()=>{
+  const seg=b.parentElement;seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(seg.closest('#A'))spA=+b.dataset.sp;else spB=+b.dataset.sp;
+});
+
+/* ================= EXPERIMENT A ================= */
+const TMAX=300,YMAX=100;
+const palA=['--o2','#d9480f','#2b8a3e','#ae3ec9','#868e96'];
+let runs=[],cur=null,tA=0,runA=false,tan=null,last=0;
+const kOf=(m,T)=>0.0173*Math.pow(m,0.8)*Math.pow(2,(T-20)/10);
+const Vt=(r,t)=>r.V*(1-Math.exp(-r.k*t));
+const rate=(r,t)=>r.k*(r.V-Vt(r,t));
+function colA(i){const c=palA[i%palA.length];return c.startsWith('--')?css(c):c}
+
+function labelsA(){$('mAv').textContent=f1(+$('mA').value)+' g';$('TAv').textContent=$('TA').value+' °C';$('vAv').textContent=f1(+$('vA').value)+' cm³'}
+['mA','TA','vA'].forEach(id=>$(id).oninput=labelsA);
+
+$('goA').onclick=()=>{
+  const m=+$('mA').value,T=+$('TA').value,v=+$('vA').value;
+  if(runs.length>=5)runs.shift();
+  cur={m,T,v,V:20*v,k:kOf(m,T),c:runs.length};
+  runs.push(cur);runs.forEach((r,i)=>r.c=i);
+  tA=0;runA=true;tan=null;last=performance.now();
+  $('goA').disabled=true;requestAnimationFrame(stepA);
+};
+$('rsA').onclick=()=>{runs=[];cur=null;tA=0;runA=false;tan=null;$('goA').disabled=false;drawA();sceneA();readA();tableA()};
+
+function stepA(now){
+  if(!runA)return;
+  tA=Math.min(TMAX,tA+(now-last)/1000*spA);last=now;
+  if(tA>=TMAX||(cur&&cur.V-Vt(cur,tA)<0.05)){runA=false;$('goA').disabled=false}
+  drawA();sceneA();readA();tableA();
+  if(runA)requestAnimationFrame(stepA);
+}
+function readA(){
+  const v=cur?Vt(cur,tA):0;
+  $('rdT').textContent=Math.round(tA)+' s';$('rdV').textContent=f1(v)+' cm³';$('rdR').textContent=cur&&tA>0?f2(rate(cur,tA)):'0.00';
+}
+function tableA(){
+  const ts=[];for(let t=0;t<=200;t+=20)ts.push(t);
+  const cells=ts.map(t=>`<td>${cur&&t<=tA?f1(Vt(cur,t)):'–'}</td>`).join('');
+  $('tabA').innerHTML=`<tr><th>Time (s)</th>${ts.map(t=>`<th>${t}</th>`).join('')}</tr><tr><td>Volume O₂ (cm³)</td>${cells}</tr>`+
+    (cur?`<tr><td>Conditions</td><td colspan="${ts.length}" style="text-align:left">${f1(cur.m)} g MnO₂, ${cur.T} °C, ${f1(cur.v)} cm³ 20-vol H₂O₂ → max ${cur.V} cm³</td></tr>`:'');
+}
+
+/* apparatus drawing */
+function sceneA(){
+  const v=cur?Vt(cur,tA):0,r=cur&&tA>0?rate(cur,tA):0,tilted=cur&&(tA>0||runA);
+  const px=v/YMAX*170;
+  let bub='';const n=Math.min(14,Math.round(r*6));
+  for(let i=0;i<n;i++){const s=(i*7919+Math.floor(tA*3))%97;bub+=`<circle cx="${92+(s*37)%90}" cy="${250-(s*13+tA*40)%70}" r="${2+s%3}" fill="none" stroke="var(--o2)" stroke-width="1.3"/>`}
+  $('appA').innerHTML=`
+  <rect x="20" y="276" width="520" height="6" rx="3" fill="var(--line)"/>
+  <path d="M110 96 L110 150 L60 268 Q58 276 68 276 L206 276 Q216 276 214 268 L164 150 L164 96" fill="none" stroke="var(--glass)" stroke-width="3"/>
+  <path d="M84 214 L190 214 L214 268 Q216 276 206 276 L68 276 Q58 276 60 268 Z" fill="var(--liq)"/>
+  ${bub}
+  <g transform="rotate(${tilted?-38:0} 132 230)">
+    <rect x="122" y="${tilted?190:186}" width="22" height="70" rx="10" fill="var(--bg)" stroke="var(--glass)" stroke-width="2"/>
+    ${tilted?'':'<rect x="125" y="238" width="16" height="18" rx="7" fill="#2b2b2b"/>'}
+  </g>
+  ${tilted?`<ellipse cx="128" cy="266" rx="26" ry="6" fill="#2b2b2b" opacity=".85"/>`:''}
+  <line x1="137" y1="${tilted?186:186}" x2="137" y2="100" stroke="var(--mut)" stroke-width="1"/>
+  <rect x="104" y="80" width="66" height="22" rx="4" fill="#9c6b3e"/>
+  <path d="M150 80 L150 52 L300 52" fill="none" stroke="var(--glass)" stroke-width="4"/>
+  <rect x="300" y="36" width="190" height="34" rx="4" fill="var(--bg)" stroke="var(--glass)" stroke-width="3"/>
+  ${[0,20,40,60,80,100].map(k=>`<line x1="${305+k*1.7}" y1="36" x2="${305+k*1.7}" y2="${k%40?44:48}" stroke="var(--mut)"/><text x="${305+k*1.7}" y="30" text-anchor="middle" style="font-size:12px">${k}</text>`).join('')}
+  <rect x="304" y="40" width="${Math.max(0,px)}" height="26" fill="var(--o2)" opacity=".18"/>
+  <rect x="${304+px}" y="38" width="7" height="30" fill="var(--ink)"/>
+  <rect x="${311+px}" y="50" width="${150}" height="6" fill="var(--glass)"/>
+  <rect x="${458+px}" y="40" width="8" height="26" rx="2" fill="var(--glass)"/>
+  <text x="395" y="92" text-anchor="middle">gas syringe (cm³)</text>
+  <text x="230" y="250">H₂O₂(aq)</text>
+  <text x="230" y="200">MnO₂ in small test tube</text>
+  <text x="300" y="150" style="font:600 28px 'Space Grotesk',sans-serif;fill:var(--o2)">${f1(v)} cm³</text>
+  <text x="300" y="174">${cur?cur.T+' °C · '+f1(cur.m)+' g MnO₂':'set the variables, then start'}</text>`;
+}
+
+/* graph */
+function drawA(){
+  const s=$('gA'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const m={l:46,r:16,t:14,b:40},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const X=t=>m.l+t/TMAX*iw,Y=v=>m.t+ih-v/YMAX*ih;
+  const xt=W<520?[0,100,200,300]:[0,60,120,180,240,300];
+  let g='';
+  for(let v=0;v<=YMAX;v+=20)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  xt.forEach(t=>g+=`<text x="${X(t)}" y="${H-m.b+18}" text-anchor="middle">${t}</text>`);
+  g+=`<text x="${m.l+iw/2}" y="${H-4}" text-anchor="middle">time (s)</text><text x="12" y="${m.t+ih/2}" transform="rotate(-90 12 ${m.t+ih/2})" text-anchor="middle">volume O₂ (cm³)</text>`;
+  g+=`<line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--mut)"/><line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="var(--mut)"/>`;
+  runs.forEach((r,i)=>{
+    const end=r===cur?tA:TMAX;let d='';
+    for(let t=0;t<=end;t+=2)d+=(t?'L':'M')+X(t).toFixed(1)+' '+Y(Vt(r,t)).toFixed(1);
+    if(r===cur)d+='L'+X(end)+' '+Y(Vt(r,end));
+    const isC=r===cur;
+    g+=`<path d="${d}" fill="none" stroke="${colA(i)}" stroke-width="${isC?3.2:2}" opacity="${isC?1:.75}"/>`;
+    if(isC&&end>0)g+=`<circle cx="${X(end)}" cy="${Y(Vt(r,end))}" r="4.5" fill="${colA(i)}"/>`;
+  });
+  if(tan&&cur){
+    const v0=Vt(cur,tan),k=rate(cur,tan),dt=45;
+    const x1=Math.max(0,tan-dt),x2=Math.min(TMAX,tan+dt);
+    g+=`<line x1="${X(x1)}" y1="${Y(v0+k*(x1-tan))}" x2="${X(x2)}" y2="${Y(v0+k*(x2-tan))}" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="5 4"/><circle cx="${X(tan)}" cy="${Y(v0)}" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`;
+    const lx=Math.min(X(tan)+12,W-m.r-190);
+    g+=`<text x="${lx}" y="${Math.max(m.t+16,Y(v0)+28)}" style="fill:var(--ink);font-weight:600">rate at ${Math.round(tan)} s = ${f2(k)} cm³ s⁻¹</text>`;
+  }
+  if(!runs.length)g+=`<text x="${m.l+iw/2}" y="${m.t+ih/2}" text-anchor="middle">Press start to collect oxygen</text>`;
+  s.innerHTML=g;
+  s.onclick=e=>{if(!cur)return;const b=s.getBoundingClientRect();let t=(e.clientX-b.left-m.l)/iw*TMAX;t=Math.max(1,Math.min(runA?tA:TMAX,t));tan=t;drawA()};
+  $('legA').innerHTML=runs.map((r,i)=>`<span><i style="background:${colA(i)}"></i>${f1(r.m)} g, ${r.T} °C, ${f1(r.v)} cm³ H₂O₂</span>`).join('');
+}
+
+/* ================= EXPERIMENT B ================= */
+let xMode='c',runB=false,tB=0,tEnd=0,lastB=0,cfg=null;
+let seed=12345;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const tOf=(c,T)=>36*(0.10/c)*Math.pow(2,-(T-20)/10)*(0.96+0.08*rnd());
+let res=[];
+[[10,20],[20,20],[30,20],[40,20],[50,20],[20,30],[20,40],[20,50]].forEach(([v,T])=>{const c=0.15*v/50;res.push({c,T,t:tOf(c,T),sample:true})});
+
+function labelsB(){const v=+$('vB').value;$('vBv').textContent=v+' cm³ → '+(0.15*v/50).toFixed(3)+' M';$('TBv').textContent=$('TB').value+' °C'}
+['vB','TB'].forEach(id=>$(id).oninput=()=>{labelsB();if(!runB)drawSceneB()});
+
+$('goB').onclick=()=>{
+  const c=0.15*+$('vB').value/50,T=+$('TB').value;
+  cfg={c,T};tEnd=tOf(c,T);tB=0;runB=true;lastB=performance.now();
+  $('goB').disabled=true;$('stB').disabled=false;$('msgB').textContent='Watch the X…';
+  requestAnimationFrame(stepB);
+};
+$('stB').onclick=()=>finishB(true);
+function stepB(now){
+  if(!runB)return;
+  tB+=(now-lastB)/1000*spB;lastB=now;
+  if(tB>=tEnd*1.06){finishB(false);return}
+  drawSceneB();requestAnimationFrame(stepB);
+}
+function finishB(manual){
+  runB=false;$('goB').disabled=false;$('stB').disabled=true;
+  const t=manual?tB:tEnd;
+  const early=manual&&tB<tEnd*0.85;
+  res.push({c:cfg.c,T:cfg.T,t,sample:false});
+  $('msgB').textContent=early?`Stopped at ${f1(t)} s, but the X was still visible: that reading will sit off the line. Try again for a better result.`:`Recorded ${f1(t)} s at ${cfg.c.toFixed(3)} M and ${cfg.T} °C.`;
+  drawSceneB();tableB();drawB();
+}
+$('clrB').onclick=()=>{res=res.filter(r=>!r.sample);tableB();drawB()};
+
+function drawSceneB(){
+  const p=runB?Math.min(1,tB/tEnd):(cfg&&res.length&&!res[res.length-1].sample?1:0);
+  const cloud=Math.pow(p,1.4),xOp=Math.max(0,1-Math.pow(p,1.2)*1.02);
+  const T=cfg&&(runB||p)?cfg.T:+$('TB').value;
+  const ang=(runB?tB:0)/60*2*Math.PI;
+  $('appB').innerHTML=`
+  <defs><radialGradient id="cl"><stop offset="0" stop-color="#f6efc8"/><stop offset="1" stop-color="#e8d88c"/></radialGradient></defs>
+  <rect x="30" y="24" width="250" height="252" rx="4" fill="#fbfbf7" stroke="var(--line)"/>
+  <g stroke="#111" stroke-width="12" stroke-linecap="round" opacity="${xOp.toFixed(3)}"><line x1="115" y1="110" x2="195" y2="190"/><line x1="195" y1="110" x2="115" y2="190"/></g>
+  <circle cx="155" cy="150" r="96" fill="url(#cl)" opacity="${(cloud*0.97).toFixed(3)}"/>
+  <circle cx="155" cy="150" r="96" fill="none" stroke="var(--glass)" stroke-width="4"/>
+  <circle cx="155" cy="150" r="34" fill="none" stroke="var(--glass)" stroke-width="2.5" opacity=".7"/>
+  <text x="155" y="292" text-anchor="middle">view from above: flask on the X</text>
+  <circle cx="420" cy="122" r="76" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>
+  <rect x="408" y="32" width="24" height="16" rx="3" fill="var(--ink)"/>
+  ${Array.from({length:12},(_,i)=>{const a=i/12*2*Math.PI;return `<line x1="${420+62*Math.sin(a)}" y1="${122-62*Math.cos(a)}" x2="${420+70*Math.sin(a)}" y2="${122-70*Math.cos(a)}" stroke="var(--mut)" stroke-width="2"/>`}).join('')}
+  <line x1="420" y1="122" x2="${420+58*Math.sin(ang)}" y2="${122-58*Math.cos(ang)}" stroke="var(--s)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="420" cy="122" r="5" fill="var(--ink)"/>
+  <text x="420" y="232" text-anchor="middle" style="font:700 34px 'Space Grotesk',sans-serif;fill:var(--ink)">${f1(runB?tB:(p?res[res.length-1].t:0))} s</text>
+  <text x="420" y="260" text-anchor="middle">${(cfg&&(runB||p)?cfg.c:0.15*+$('vB').value/50).toFixed(3)} M · ${T} °C</text>`;
+}
+
+function tableB(){
+  $('tabB').innerHTML='<tr><th>Run</th><th>[S₂O₃²⁻] (M)</th><th>Temp (°C)</th><th>Time t (s)</th><th>Rate 1/t (s⁻¹)</th><th></th></tr>'+
+    res.map((r,i)=>`<tr class="${r.sample?'sample':''}"><td>${i+1}${r.sample?' sample':''}</td><td>${r.c.toFixed(3)}</td><td>${r.T}</td><td>${f1(r.t)}</td><td>${(1/r.t).toFixed(4)}</td><td><button data-del="${i}" aria-label="Delete run ${i+1}">Delete</button></td></tr>`).join('');
+  $('tabB').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{res.splice(+b.dataset.del,1);tableB();drawB()});
+}
+document.querySelectorAll('.seg [data-x]').forEach(b=>b.onclick=()=>{xMode=b.dataset.x;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawB()});
+
+function drawB(){
+  const s=$('gB'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const ref=res.length?res[res.length-1]:{c:0.06,T:20};
+  let pts,xmax,xlab,xticks;
+  if(xMode==='c'){
+    const T0=ref.T;pts=res.filter(r=>Math.abs(r.T-T0)<=2).map(r=>({x:r.c,y:1/r.t,r}));
+    xmax=0.16;xlab='[S₂O₃²⁻] (mol L⁻¹)';xticks=[0,0.04,0.08,0.12,0.16];
+    $('hB').textContent='Rate against concentration';$('noteB').textContent=`Runs at ${T0} °C. Line of best fit drawn through the origin.`;
+  }else{
+    const c0=ref.c;pts=res.filter(r=>Math.abs(r.c-c0)<0.004).map(r=>({x:r.T,y:1/r.t,r}));
+    xmax=60;xlab='temperature (°C)';xticks=[0,10,20,30,40,50,60];
+    $('hB').textContent='Rate against temperature';$('noteB').textContent=`Runs at ${c0.toFixed(3)} M. Rate roughly doubles for every 10 °C rise.`;
+  }
+  const xmin=xMode==='T'?10:0;if(xMode==='T')xticks=[10,20,30,40,50,60];
+  const ym=Math.max(0.02,...pts.map(p=>p.y))*1.15;
+  const step=ym>0.2?0.1:ym>0.08?0.02:ym>0.04?0.01:0.005;
+  const m={l:58,r:18,t:14,b:42},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const X=x=>m.l+(x-xmin)/(xmax-xmin)*iw,Y=y=>m.t+ih-y/ym*ih;
+  let g='';
+  for(let y=0;y<=ym+1e-9;y+=step)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(y)+4}" text-anchor="end">${+y.toFixed(3)}</text>`;
+  (W<520?xticks.filter((_,i)=>i%2===0):xticks).forEach(x=>g+=`<text x="${X(x)}" y="${H-m.b+18}" text-anchor="middle">${x}</text>`);
+  g+=`<line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--mut)"/><line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="var(--mut)"/>`;
+  g+=`<text x="${m.l+iw/2}" y="${H-4}" text-anchor="middle">${xlab}</text><text x="12" y="${m.t+ih/2}" transform="rotate(-90 12 ${m.t+ih/2})" text-anchor="middle">rate, 1/t (s⁻¹)</text>`;
+  if(pts.length>=2){
+    if(xMode==='c'){
+      const k=pts.reduce((a,p)=>a+p.x*p.y,0)/pts.reduce((a,p)=>a+p.x*p.x,0);
+      const xe=Math.min(xmax,ym/k);
+      g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(xe)}" y2="${Y(k*xe)}" stroke="var(--s)" stroke-width="2.5"/>`;
+    }else{
+      const sp=[...pts].sort((a,b)=>a.x-b.x);
+      const a=sp.reduce((s,p)=>s+Math.log(p.y),0)/sp.length,bx=sp.reduce((s,p)=>s+p.x,0)/sp.length;
+      const b=sp.reduce((s,p)=>s+(p.x-bx)*(Math.log(p.y)-a),0)/Math.max(1e-9,sp.reduce((s,p)=>s+(p.x-bx)**2,0));
+      let d='';for(let x=sp[0].x;x<=sp[sp.length-1].x+0.01;x+=0.5){const y=Math.exp(a+b*(x-bx));if(y>ym)break;d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1)}
+      g+=`<path d="${d}" fill="none" stroke="var(--s)" stroke-width="2.5"/>`;
+    }
+  }
+  pts.forEach(p=>g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="6" fill="${p.r.sample?'var(--bg)':'var(--ink)'}" stroke="var(--ink)" stroke-width="2"><title>${p.r.c.toFixed(3)} M, ${p.r.T} °C, t = ${f1(p.r.t)} s</title></circle>`);
+  if(pts.length<2)g+=`<text x="${m.l+iw/2}" y="${m.t+ih/2}" text-anchor="middle">Run at least two ${xMode==='c'?'concentrations at this temperature':'temperatures at this concentration'}</text>`;
+  s.innerHTML=g;
+}
+
+/* boot */
+labelsA();labelsB();sceneA();readA();tableA();tableB();drawSceneB();
+const roA=new ResizeObserver(()=>drawA());roA.observe($('figA'));
+const roB=new ResizeObserver(()=>drawB());roB.observe($('figB'));
+const mo=new MutationObserver(()=>{drawA();drawB();sceneA();drawSceneB()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(location.hash==='#thiosulfate')show('B');
+}
+</script>
+
+</body>
+</html>
